@@ -1,0 +1,33 @@
+{
+    "name": "manrico/warband-servers-collector",
+    "type": "library",
+    "description": "A package to retrieve Mount&Blade Warband servers details.",
+    "keywords": ["mount and blade", "warband", "servers"],
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Warband\\ServersCollector\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Warband\\ServersCollector\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "require": {
+        "php": ">=8.2",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "ext-xml": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.1"
+    },
+    "scripts": {
+        "test": "phpunit --colors=always",
+        "test:filter": "phpunit --filter"
+    }
+}
