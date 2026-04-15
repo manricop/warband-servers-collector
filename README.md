@@ -7,15 +7,14 @@ A package to retrieve Mount&Blade Warband servers details.
 #### Retrieve the servers
  ```php
 $masterServer = new MasterServer();
-$serversManager = new GameServersManager();
-$serversManager->collectServers($masterServer);
+$servers = $masterServer->collectServers();
 ```
 
 #### Retrieve servers data
  ```php
 $masterServer = new MasterServer();
+$servers = $masterServer->collectServers();
 $serversManager = new GameServersManager();
-$servers = $serversManager->collectServers($masterServer);
 $serversManager->updateServersData($servers);
 ```
 

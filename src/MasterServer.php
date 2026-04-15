@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Warband\ServersCollector;
 
+use Exception;
 use InvalidArgumentException;
+use Warband\ServersCollector\Http\HttpHandlerFactory;
 
 class MasterServer
 {
+    use HttpHandlerFactory;
+
     /**
      * The available gametypes.
      */
@@ -102,5 +106,28 @@ class MasterServer
         }
 
         return new GameServersCollection($servers);
+    }
+
+    /**
+     * @return GameServersCollection
+     * @throws Exception
+     */
+    public function collectServers(): GameServersCollection
+    {
+        $httpHandler = $this->createHttpHandler()
+            ->setOption(CURLOPT_URL, $this->url());
+
+        $output = $httpHandler->execute();
+
+        if ($output === false) {
+            $message = "Request to master server failed";
+            if ($error = $httpHandler->getErrorMessage()) {
+                $message .= " with error: {$error}";
+            }
+
+            throw new Exception($message);
+        }
+
+        return $this->extractGameServers($output);
     }
 }

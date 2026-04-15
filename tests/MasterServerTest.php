@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\Warband\ServersCollector;
 
+use Exception;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Warband\ServersCollector\GameServersCollection;
+use Warband\ServersCollector\Http\HttpHandlerInterface;
 use Warband\ServersCollector\MasterServer;
 
 #[CoversClass(MasterServer::class)]
+#[AllowMockObjectsWithoutExpectations]
 final class MasterServerTest extends TestCase
 {
+    private HttpHandlerInterface|MockObject $httpHandler;
     private MasterServer $masterServer;
 
     protected function setUp(): void
     {
+        $this->httpHandler = $this->createMock(HttpHandlerInterface::class);
         $this->masterServer = new MasterServer();
+        $this->masterServer->setHttpHandler($this->httpHandler);
     }
 
     public function testDefaultGametypeIsWarband(): void
@@ -141,5 +150,77 @@ final class MasterServerTest extends TestCase
         $this->expectExceptionMessageMatches('/Invalid port number: -1/');
 
         $this->masterServer->extractGameServers('100.200.101.201:-1');
+    }
+
+    public function testCollectServersReturnsGameServersCollectionOnSuccess(): void
+    {
+        $masterServer = new MasterServer();
+        $serverList = '100.200.101.201:7240|101.201.102.202:7260';
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('setOption')
+            ->with(CURLOPT_URL, $masterServer->url())
+            ->willReturn($this->httpHandler);
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('execute')
+            ->willReturn($serverList);
+
+        $collection = $this->masterServer->collectServers();
+
+        $this->assertInstanceOf(GameServersCollection::class, $collection);
+        $this->assertCount(2, $collection);
+    }
+
+    public function testCollectServersThrowsExceptionOnExecutionFailure(): void
+    {
+        $masterServer = new MasterServer();
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('setOption')
+            ->willReturn($this->httpHandler);
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('execute')
+            ->willReturn(false);
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('getErrorMessage')
+            ->willReturn('Connection refused');
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Request to master server failed with error: Connection refused');
+
+        $this->masterServer->collectServers();
+    }
+
+    public function testCollectServersThrowsExceptionWithoutErrorMessage(): void
+    {
+        $masterServer = new MasterServer();
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('setOption')
+            ->willReturn($this->httpHandler);
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('execute')
+            ->willReturn(false);
+
+        $this->httpHandler
+            ->expects($this->once())
+            ->method('getErrorMessage')
+            ->willReturn(null);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Request to master server failed');
+
+        $this->masterServer->collectServers();
     }
 }

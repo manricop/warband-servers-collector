@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Warband\ServersCollector;
 
+use Exception;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Warband\ServersCollector\GameServersManager;
-use Warband\ServersCollector\MasterServer;
 use Warband\ServersCollector\GameServer;
 use Warband\ServersCollector\GameServersCollection;
 use Warband\ServersCollector\Http\HttpHandlerInterface;
 use Warband\ServersCollector\Http\HttpMultiHandlerInterface;
-use Exception;
 use UnexpectedValueException;
 
 #[CoversClass(GameServersManager::class)]
@@ -63,78 +62,6 @@ final class GameServersManagerTest extends TestCase
         $result = $this->manager->setHttpMultiHandler($mockHandler);
 
         $this->assertInstanceOf(GameServersManager::class, $result);
-    }
-
-    public function testCollectServersReturnsGameServersCollectionOnSuccess(): void
-    {
-        $masterServer = new MasterServer();
-        $serverList = '100.200.101.201:7240|101.201.102.202:7260';
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('setOption')
-            ->with(CURLOPT_URL, $masterServer->url())
-            ->willReturn($this->httpHandler);
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('execute')
-            ->willReturn($serverList);
-
-        $collection = $this->manager->collectServers($masterServer);
-
-        $this->assertInstanceOf(GameServersCollection::class, $collection);
-        $this->assertCount(2, $collection);
-    }
-
-    public function testCollectServersThrowsExceptionOnExecutionFailure(): void
-    {
-        $masterServer = new MasterServer();
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('setOption')
-            ->willReturn($this->httpHandler);
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('execute')
-            ->willReturn(false);
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('getErrorMessage')
-            ->willReturn('Connection refused');
-
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Request to master server failed with error: Connection refused');
-
-        $this->manager->collectServers($masterServer);
-    }
-
-    public function testCollectServersThrowsExceptionWithoutErrorMessage(): void
-    {
-        $masterServer = new MasterServer();
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('setOption')
-            ->willReturn($this->httpHandler);
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('execute')
-            ->willReturn(false);
-
-        $this->httpHandler
-            ->expects($this->once())
-            ->method('getErrorMessage')
-            ->willReturn(null);
-
-        $this->expectException(Exception::class);
-        $this->expectExceptionMessage('Request to master server failed');
-
-        $this->manager->collectServers($masterServer);
     }
 
     private function createValidXml(): string
@@ -498,27 +425,5 @@ XML;
         $this->expectExceptionMessage('Select failed');
 
         $this->manager->updateServersData($collection);
-    }
-
-    public function testFullWorkflowCollectThenUpdate(): void
-    {
-        $masterServer = new MasterServer();
-        $serverList = '100.200.101.201:7240|101.201.102.202:7260';
-
-        $this->httpHandler
-            ->expects($this->atLeastOnce())
-            ->method('setOption')
-            ->willReturn($this->httpHandler);
-
-        $this->httpHandler
-            ->expects($this->atLeastOnce())
-            ->method('execute')
-            ->willReturnOnConsecutiveCalls($serverList, $this->createValidXml(), $this->createValidXml());
-
-        $collection = $this->manager->collectServers($masterServer);
-        $this->assertCount(2, $collection);
-
-        $updatedServer = $this->manager->updateServerData($collection[0]);
-        $this->assertSame('Test Siege', $updatedServer->Name);
     }
 }
