@@ -25,35 +25,35 @@ class GameServer
     public int $port;
 
     // XML mapped properties
-    public string $Name;
-    public string $ModuleName;
-    public string $MultiplayerVersionNo;
-    public string $ModuleVersionNo;
-    public string $MapID;
-    public string $MapName;
-    public string $MapTypeID;
-    public string $MapTypeName;
-    public string $NumberOfActivePlayers;
-    public string $MaxNumberOfPlayers;
-    public string $HasPassword;
-    public string $IsDedicated;
-    public string $HasSteamAntiCheat;
-    public string $ModuleSetting0;
-    public string $ModuleSetting1;
-    public string $ModuleSetting2;
-    public string $ModuleSetting3;
-    public string $ModuleSetting4;
-    public string $ModuleSetting5;
-    public string $ModuleSetting6;
-    public string $ModuleSetting7;
-    public string $ModuleSetting8;
-    public string $ModuleSetting9;
-    public string $ModuleSetting10;
-    public string $ModuleSetting11;
-    public string $ModuleSetting12;
-    public string $ModuleSetting13;
-    public string $ModuleSetting14;
-    public string $ModuleSetting15;
+    public ?string $Name = null;
+    public ?string $ModuleName = null;
+    public ?string $MultiplayerVersionNo = null;
+    public ?string $ModuleVersionNo = null;
+    public ?string $MapID = null;
+    public ?string $MapName = null;
+    public ?string $MapTypeID = null;
+    public ?string $MapTypeName = null;
+    public ?string $NumberOfActivePlayers = null;
+    public ?string $MaxNumberOfPlayers = null;
+    public ?string $HasPassword = null;
+    public ?string $IsDedicated = null;
+    public ?string $HasSteamAntiCheat = null;
+    public ?string $ModuleSetting0 = null;
+    public ?string $ModuleSetting1 = null;
+    public ?string $ModuleSetting2 = null;
+    public ?string $ModuleSetting3 = null;
+    public ?string $ModuleSetting4 = null;
+    public ?string $ModuleSetting5 = null;
+    public ?string $ModuleSetting6 = null;
+    public ?string $ModuleSetting7 = null;
+    public ?string $ModuleSetting8 = null;
+    public ?string $ModuleSetting9 = null;
+    public ?string $ModuleSetting10 = null;
+    public ?string $ModuleSetting11 = null;
+    public ?string $ModuleSetting12 = null;
+    public ?string $ModuleSetting13 = null;
+    public ?string $ModuleSetting14 = null;
+    public ?string $ModuleSetting15 = null;
 
     /**
      * Fillable properties.
